@@ -707,6 +707,12 @@ function seInWindow(t, from, to) {
           else { ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot); ctx.drawImage(im, -im.width / 2, -im.height / 2); ctx.restore(); }
         }
         ctx.globalAlpha = 1;
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.z -= .02 * dt;
+          if (s.z <= 0) { sparks.splice(i, 1); continue; }
+          ctx.globalAlpha = s.z; ctx.drawImage(glowDot(s.c, 6), s.x - 6, s.y - 6);
+        }
+        ctx.globalAlpha = 1;
         // shooting star
         if (has('star') && !star && t > nextStar) star = { x: rand(W * .1, W * .7), y: rand(40, H * .3), vx: rand(7, 11), vy: rand(2, 4), z: 1 };
         if (star) {
@@ -728,11 +734,6 @@ function seInWindow(t, from, to) {
           const tail = sleigh.x - sleigh.k * 3 * 46;
           for (let i = 0; i < 3 * Q; i++) sparks.push({ x: tail + rand(-6, 6), y: y + rand(-4, 12), vx: -sleigh.k * rand(.2, 1), vy: rand(-.3, .6), z: 1, c: pick(['rgba(255,230,120,.9)', 'rgba(255,255,255,.9)', 'rgba(150,220,255,.9)']) });
           if (sleigh.x < -400 || sleigh.x > W + 400) { sleigh = null; nextSleigh = t + rand(25000, 45000); }
-        }
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const s = sparks[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.z -= .02 * dt;
-          if (s.z <= 0) { sparks.splice(i, 1); continue; }
-          ctx.globalAlpha = s.z; ctx.drawImage(glowDot(s.c, 6), s.x - 6, s.y - 6);
         }
         ctx.globalAlpha = 1;
       },
